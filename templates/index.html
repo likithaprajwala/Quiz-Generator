@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Quiz Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <h1>QuizForge AI</h1>
+                </div>
+                <p class="tagline">Turn your presentations into interactive quizzes</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Step 1: Upload PPT -->
+            <section id="step-upload" class="step-section active">
+                <div class="step-header">
+                    <span class="step-number">1</span>
+                    <h2>Upload Your Presentation</h2>
+                </div>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <div class="upload-icon">📤</div>
+                        <p class="upload-text">Drag & drop your .pptx file here</p>
+                        <p class="upload-subtext">or click to browse</p>
+                        <input type="file" id="fileInput" accept=".pptx" hidden>
+                        <button class="btn btn-secondary" id="browseBtn">Choose File</button>
+                    </div>
+                    <div class="file-info" id="fileInfo" style="display:none;">
+                        <div class="file-details">
+                            <span class="file-icon">📊</span>
+                            <div class="file-meta">
+                                <span class="file-name" id="fileName"></span>
+                                <span class="file-status" id="fileStatus">Ready to process</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="processBtn">Process File</button>
+                    </div>
+                </div>
+                <div id="uploadError" class="error-message" style="display:none;"></div>
+            </section>
+
+            <!-- Step 2: Slide Preview -->
+            <section id="step-preview" class="step-section">
+                <div class="step-header">
+                    <span class="step-number">2</span>
+                    <h2>Slide Content Preview</h2>
+                </div>
+                <div class="preview-stats">
+                    <div class="stat-card">
+                        <span class="stat-value" id="slideCount">0</span>
+                        <span class="stat-label">Total Slides</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="charCount">0</span>
+                        <span class="stat-label">Total Characters</span>
+                    </div>
+                </div>
+                <div class="slide-list" id="slideList"></div>
+                <button class="btn btn-primary btn-large" id="gotoConfigBtn" style="margin-top: 20px;">
+                    Generate Questions →
+                </button>
+            </section>
+
+            <!-- Step 3: Quiz Configuration -->
+            <section id="step-config" class="step-section">
+                <div class="step-header">
+                    <span class="step-number">3</span>
+                    <h2>Configure Your Quiz</h2>
+                </div>
+                <div class="config-panel">
+                    <div class="config-group">
+                        <label for="numQuestionsInput">Number of Questions</label>
+                        <input type="number" id="numQuestionsInput" min="5" max="30" value="10" class="num-input">
+                        <div class="input-hint">Minimum: 5 | Maximum: 30</div>
+                    </div>
+                    <div class="config-group">
+                        <label for="difficultySelect">Difficulty Level</label>
+                        <select id="difficultySelect" class="diff-select">
+                            <option value="Simple">🟢 Simple</option>
+                            <option value="Medium" selected>🟡 Medium</option>
+                            <option value="Complex">🔴 Complex</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-large" id="generateBtn">
+                        <span class="btn-icon">⚡</span>
+                        Generate Quiz
+                    </button>
+                </div>
+                <div id="generateError" class="error-message" style="display:none;"></div>
+            </section>
+
+            <!-- Loading -->
+            <section id="step-loading" class="step-section">
+                <div class="loading-container">
+                    <div class="spinner"></div>
+                    <h3>Generating Your Quiz</h3>
+                    <p class="loading-text">AI is analyzing your presentation content and creating questions...</p>
+                    <div class="loading-bar">
+                        <div class="loading-progress"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Quiz -->
+            <section id="step-quiz" class="step-section">
+                <div class="step-header">
+                    <span class="step-number">4</span>
+                    <h2>Take the Quiz</h2>
+                </div>
+                <div class="quiz-header">
+                    <div class="quiz-progress-text">
+                        Question <span id="currentQuestion">1</span> of <span id="totalQuestions">10</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="question-container" id="questionContainer"></div>
+                <div class="quiz-nav">
+                    <button class="btn btn-secondary" id="prevBtn" disabled>← Previous</button>
+                    <button class="btn btn-primary" id="nextBtn">Next →</button>
+                    <button class="btn btn-success" id="submitBtn" style="display:none;">Submit Quiz</button>
+                </div>
+            </section>
+
+            <!-- Step 5: Results -->
+            <section id="step-results" class="step-section">
+                <div class="step-header">
+                    <span class="step-number">5</span>
+                    <h2>Your Results</h2>
+                </div>
+                <div class="results-summary" id="resultsSummary"></div>
+                <div class="results-detail" id="resultsDetail"></div>
+                <div class="results-actions">
+                    <button class="btn btn-primary btn-large" id="retakeBtn">🔄 Retake Test</button>
+                    <button class="btn btn-secondary btn-large" id="newFileBtn">📁 Upload New PPT</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
